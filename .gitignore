@@ -1,0 +1,16 @@
+.venv/
+.hf/
+.npucache/
+.gpucache/
+__pycache__/
+models/
+memory/
+server.log
+last_request.json
+work/*.json
+work/*.log
+work/*.pt
+work/qwen3-8b-abl19/
+work/stats8b/
+work/q8-*/
+work/*.sh
