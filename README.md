@@ -86,3 +86,7 @@ For opencode, add a provider with `baseURL: http://127.0.0.1:8765/v1` and model 
 
 Qwen3-8B is still an 8B model: it invents quotes and facts (e.g. Vietnamese literature), and makes reasoning
 mistakes such as "9.11 > 9.9" regardless of quantization or device.
+
+## License
+
+MIT (code only). Model weights keep their own licenses (Qwen3: Apache-2.0).
