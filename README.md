@@ -1,5 +1,7 @@
 # Qwen3-8B on the Intel NPU, 32K context, for coding agents
 
+[![CI](https://github.com/NamHuynh208/qwen3-8b-intel-npu-32k/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/NamHuynh208/qwen3-8b-intel-npu-32k/actions/workflows/ci.yml)
+
 Run Qwen3-8B fully on the **Intel Core Ultra NPU** ("Intel AI Boost") with OpenVINO GenAI. The repo includes an
 OpenAI-compatible server that coding agents such as [opencode](https://opencode.ai) can use. It was built and
 measured on a Core Ultra 9 386H (Panther Lake) laptop with 32 GB RAM, and focuses on low power use.
