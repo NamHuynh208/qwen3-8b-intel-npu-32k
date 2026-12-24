@@ -1,0 +1,37 @@
+{
+ "slug": {
+  "pass": true,
+  "err": "",
+  "ttft": 28.6,
+  "total": 33.6,
+  "chunks": 73
+ },
+ "settle": {
+  "pass": true,
+  "err": "",
+  "ttft": 16.3,
+  "total": 26.5,
+  "chunks": 148
+ },
+ "lru": {
+  "pass": true,
+  "err": "",
+  "ttft": 15.3,
+  "total": 28.5,
+  "chunks": 190
+ },
+ "sql": {
+  "pass": true,
+  "err": "",
+  "ttft": 14.4,
+  "total": 23.2,
+  "chunks": 122
+ },
+ "fix": {
+  "pass": true,
+  "err": "",
+  "ttft": 4.1,
+  "total": 11.4,
+  "chunks": 105
+ }
+}

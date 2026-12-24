@@ -1,10 +1,13 @@
-# Qwen3-8B on the Intel NPU, 32K context, for coding agents
+# Local LLMs on an Intel laptop: Qwen3-8B on the NPU, Qwen4-35B on the GPU
 
 [![CI](https://github.com/NamHuynh208/qwen3-8b-intel-npu-32k/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/NamHuynh208/qwen3-8b-intel-npu-32k/actions/workflows/ci.yml)
 
 Run Qwen3-8B fully on the **Intel Core Ultra NPU** ("Intel AI Boost") with OpenVINO GenAI. The repo includes an
 OpenAI-compatible server that coding agents such as [opencode](https://opencode.ai) can use. It was built and
 measured on a Core Ultra 9 386H (Panther Lake) laptop with 32 GB RAM, and focuses on low power use.
+
+The same server also runs **Qwen4-35B-A3B on the integrated GPU** at 31–36 tok/s: see
+[Qwen4 on the GPU](#qwen4-35b-a3b-on-the-integrated-gpu).
 
 What is different from just downloading `OpenVINO/Qwen3-8B-int4-cw-ov`:
 
@@ -36,6 +39,26 @@ What is different from just downloading `OpenVINO/Qwen3-8B-int4-cw-ov`:
 bf16 reference (abliterated): PPL 8.02 / 12.66. Speeds are for short prompts; at 3–4K-token prompts the default
 model generates ~10–12 tok/s. The 32K server uses ~13–16 GB RAM.
 
+## Qwen4-35B-A3B on the integrated GPU
+
+A 35B mixture-of-experts model (40 GB on disk) on the same laptop, with GPU and CPU sharing 32 GB of RAM.
+
+| Setup | Generation | Lowest free RAM |
+|---|---|---|
+| llama.cpp Vulkan, IQ4_XS | 20.9–21.4 tok/s | 3.6 GB |
+| llama.cpp Vulkan, 2 drafted tokens | 26.3–30.4 tok/s | 2.9 GB |
+| OpenVINO nightly, INT4 | 25.5–29.2 tok/s | 2.8 GB |
+| **OpenVINO nightly, 2 drafted tokens (used by `server.py`)** | **31.4–36.5 tok/s** | 1.6 GB |
+
+- **49K context** (40,960 prompt + 8,192 generated tokens), the most that fits in RAM.
+- **Shorter agent prompts.** Filtering what opencode sends cut one request from 2,728 to 183 tokens, and a three-bug
+  fix from 120 s to 47 s.
+- **Expert pruning, a negative result.** Removing the least used 16 of 256 experts per layer saved 1 GB, but the model
+  went from 5/5 to 3/5 on my coding tasks. I kept the original.
+
+Every run, the memory limits, the pruning tables and the setup steps are in
+[docs/qwen4-gpu.md](docs/qwen4-gpu.md).
+
 ## Things that did not work (so you don't have to try)
 
 - Asymmetric INT4 / group-128 asym models: the NPU compiler practically never finishes (>15 min).
@@ -44,13 +67,16 @@ model generates ~10–12 tok/s. The 32K server uses ~13–16 GB RAM.
 - `presence_penalty 1.5` (recommended for quantized Qwen3): stops loops but doubles Vietnamese typos.
 - Two NPU pipelines in parallel: total throughput does not increase, RAM doubles.
 - `NPUW_LLM_CACHE_ROPE`, PYRAMID / HFA attention, continuous prefill, prefill chunks of 2048+: no gain or errors.
+- Qwen3-8B as a coding agent: 0 of 3 small tasks solved through opencode. It is fine for questions and short snippets.
 - MoE models (gpt-oss-20b) and hybrid linear-attention models do not run on the NPU.
 
 ## Files
 
 | File | What it does |
 |---|---|
-| [`server.py`](server.py) | OpenAI-compatible server (`/v1/chat/completions`, SSE streaming, Qwen `<tool_call>` → `tool_calls`). Trims the agent's system prompt and tool list to fit Qwen. `python server.py [port] [workers]`, default port 8765. |
+| [`server.py`](server.py) | OpenAI-compatible server (`/v1/chat/completions`, SSE streaming, Qwen `<tool_call>` → `tool_calls`). Trims the agent's system prompt and tool list to fit Qwen. `python server.py [port] [workers]`, default port 8765. `QWEN_DEVICE=GPU` runs Qwen4. |
+| [`prompt_filter.py`](prompt_filter.py), [`proxy.py`](proxy.py) | The prompt and tool filter, and a proxy that applies it in front of llama.cpp. |
+| [`ramtrim.py`](ramtrim.py) | Frees Windows RAM when a large model leaves too little. |
 | [`chat.py`](chat.py) | Terminal chat with the same 32K NPU config; `/think ...` enables thinking for one message. |
 | [`bench.py`](bench.py) | Speed comparison of device configs. |
 | [`test_server.py`](test_server.py) | Tests for prompt trimming and tool-call parsing. |
@@ -60,7 +86,7 @@ model generates ~10–12 tok/s. The 32K server uses ~13–16 GB RAM.
 | [`work/gen_eval.py`](work/gen_eval.py), [`work/score_gen.py`](work/score_gen.py) | Generate answers to Vietnamese questions on the NPU and score typos / repetition with the bf16 model. |
 | [`work/ppl.py`](work/ppl.py), [`work/compare.py`](work/compare.py) | Perplexity and side-by-side answers. |
 
-Code comments and prompts are in Vietnamese.
+The Qwen4 scripts are listed in [docs/qwen4-gpu.md](docs/qwen4-gpu.md#scripts). Code comments and prompts are in Vietnamese.
 
 ## Reproduce
 
@@ -91,4 +117,4 @@ mistakes such as "9.11 > 9.9" regardless of quantization or device.
 
 ## License
 
-MIT (code only). Model weights keep their own licenses (Qwen3: Apache-2.0).
+MIT (code only). Model weights keep their own licenses (Qwen3: Apache-2.0; check the model card for Qwen4).

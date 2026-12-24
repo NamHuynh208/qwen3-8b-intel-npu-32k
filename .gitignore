@@ -1,4 +1,5 @@
 .venv/
+.venv-ovnightly/
 .hf/
 .npucache/
 .gpucache/
@@ -14,3 +15,10 @@ work/qwen3-8b-abl19/
 work/stats8b/
 work/q8-*/
 work/*.sh
+ramtrim.log
+llama.cpp/
+work/calib/
+# private calibration text and the scripts that collect it; raw model answers
+work/calib_b*.py
+work/calib_a*.py
+work/qwen4-35b-a3b-ov*.md

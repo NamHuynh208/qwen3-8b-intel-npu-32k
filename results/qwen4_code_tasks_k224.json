@@ -1,0 +1,37 @@
+{
+ "slug": {
+  "pass": true,
+  "err": "",
+  "ttft": 12.9,
+  "total": 17.8,
+  "chunks": 73
+ },
+ "settle": {
+  "pass": false,
+  "err": "NameError: name 'settle' is not defined",
+  "ttft": 133.9,
+  "total": 133.9,
+  "chunks": 0
+ },
+ "lru": {
+  "pass": false,
+  "err": "",
+  "ttft": 47.5,
+  "total": 79.4,
+  "chunks": 443
+ },
+ "sql": {
+  "pass": true,
+  "err": "",
+  "ttft": 10.2,
+  "total": 19.9,
+  "chunks": 137
+ },
+ "fix": {
+  "pass": true,
+  "err": "",
+  "ttft": 9.4,
+  "total": 16.6,
+  "chunks": 106
+ }
+}
